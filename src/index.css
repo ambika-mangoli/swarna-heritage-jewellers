@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #faf7f2;
+  --color-ivory-warm: #f3ede2;
+  --color-emerald-deep: #0b3b2e;
+  --color-emerald-dark: #07281f;
+  --color-burgundy: #5c1a24;
+  --color-burgundy-dark: #401018;
+  --color-gold: #d4af37;
+  --color-gold-light: #e7cb6b;
+  --color-gold-muted: #b08d27;
+  --color-ink: #1a1614;
+  --color-ink-muted: #5a514c;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf7f2;
+    color: #1a1614;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  }
+}
+
+/* Smooth continuous horizontal marquee animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee,
+.marquee-container:hover .animate-marquee-slow {
+  animation-play-state: paused;
+}
+
+/* Diagonal champagne-gold shimmer sweep on hover */
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -130%;
+  width: 65%;
+  height: 220%;
+  transform: rotate(24deg);
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0) 0%,
+    rgba(255, 240, 185, 0.18) 38%,
+    rgba(212, 175, 55, 0.42) 50%,
+    rgba(255, 240, 185, 0.14) 62%,
+    rgba(212, 175, 55, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 20;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  opacity: 0;
+}
+
+.gold-shimmer:hover::after {
+  transform: translateX(340%) rotate(24deg);
+  opacity: 1;
+}
+
+/* Subtle subtle pulse ring for AI Stylist button */
+@keyframes pulse-ring-gold {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring-gold {
+  animation: pulse-ring-gold 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Fine subtle editorial grain overlay */
+.editorial-pattern {
+  background-image: radial-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Tabular lining numbers for gold rates and pricing */
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal suggestion chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean custom scrollbars inside drawers & modals */
+.luxury-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.luxury-scroll::-webkit-scrollbar-track {
+  background: #f3ede2;
+}
+.luxury-scroll::-webkit-scrollbar-thumb {
+  background: rgba(11, 59, 46, 0.25);
+  border-radius: 9999px;
+}
+.luxury-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.7);
+}
+
+/* Custom print styling for VIP Booking ID Pass */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #vip-pass-printable,
+  #vip-pass-printable * {
+    visibility: visible;
+  }
+  #vip-pass-printable {
+    position: fixed;
+    inset: 24px;
+    background: #0b3b2e !important;
+    color: #faf7f2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
