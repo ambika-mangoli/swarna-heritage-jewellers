@@ -29,7 +29,7 @@ interface LiveProductItem {
   category: string;
   karat: string;
   weight_grams: number;
-  price_inr: number;
+  price_inr?: number | string | null;
   in_stock: boolean;
   description?: string;
 }
@@ -50,6 +50,19 @@ const QUICK_PROMPTS = [
   "Everyday diamond gift under ₹1.5L",
   "How does BIS 916 HUID work?",
 ];
+
+function formatInrPrice(value: number | string | null | undefined): string {
+  if (value === undefined || value === null || value === "") {
+    return "Price on request";
+  }
+  const cleaned =
+    typeof value === "string" ? value.replace(/[₹,\s]/g, "") : value;
+  const num = Number(cleaned);
+  if (!Number.isFinite(num) || num <= 0) {
+    return "Price on request";
+  }
+  return `₹${num.toLocaleString("en-IN")}`;
+}
 
 function resolveWhatsAppPhone(dbPhone?: string): string {
   if (typeof window !== "undefined") {
@@ -174,9 +187,9 @@ function buildFallbackReply(
       const lines = matchedProducts
         .map(
           (p) =>
-            `• **${p.name}** (${p.karat}, ${p.weight_grams}g): **₹${Number(
+            `• **${p.name}** (${p.karat}, ${p.weight_grams}g): **${formatInrPrice(
               p.price_inr
-            ).toLocaleString("en-IN")}** — ${
+            )}** — ${
               p.in_stock ? "In Stock" : "Available on Made-to-Order"
             }`
         )
@@ -425,11 +438,9 @@ export function StylistChatWidget({
             (p) =>
               `- ${p.name} (${p.category}): ${p.karat}, Weight: ${
                 p.weight_grams
-              }g, Price: ₹${Number(p.price_inr).toLocaleString(
-                "en-IN"
-              )}, Status: ${p.in_stock ? "In Stock" : "Made to Order"}${
-                p.description ? ` — ${p.description}` : ""
-              }`
+              }g, Price: ${formatInrPrice(p.price_inr)}, Status: ${
+                p.in_stock ? "In Stock" : "Made to Order"
+              }${p.description ? ` — ${p.description}` : ""}`
           )
           .join("\n");
 
