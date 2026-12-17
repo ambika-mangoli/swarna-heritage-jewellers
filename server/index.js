@@ -196,7 +196,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
               contents: parsed.data.contents,
               generationConfig: {
                 temperature: 0.7,
-                maxOutputTokens: 280
+                maxOutputTokens: 1024
               }
             })
           }
