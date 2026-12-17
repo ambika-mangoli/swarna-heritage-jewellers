@@ -51,8 +51,6 @@ const QUICK_PROMPTS = [
   "How does BIS 916 HUID work?",
 ];
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 function resolveWhatsAppPhone(dbPhone?: string): string {
   if (typeof window !== "undefined") {
     const urlPhone = new URLSearchParams(window.location.search).get("phone");
@@ -333,14 +331,10 @@ async function fetchGeminiReply(
   shop: ShopConfig,
   liveData?: LiveStoreContextData | null
 ): Promise<Omit<ChatMessage, "id" | "sender">> {
-  const apiKey = (
-    import.meta as ImportMeta & { env?: Record<string, string | undefined> }
-  ).env?.VITE_GEMINI_API_KEY?.trim();
-
-  if (!apiKey) {
-    console.warn("VITE_GEMINI_API_KEY is missing in .env");
-    return buildFallbackReply(latestUserText, shop, liveData);
-  }
+  const apiBaseUrl =
+    (
+      import.meta as ImportMeta & { env?: Record<string, string | undefined> }
+    ).env?.VITE_API_URL?.trim() || "http://localhost:5000";
 
   const databaseSection = liveData?.promptBlock
     ? `\n\n${liveData.promptBlock}`
@@ -367,56 +361,31 @@ Your role:
     },
   ];
 
- const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  const response = await fetch(`${apiBaseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction,
+      contents,
+    }),
+  });
 
-  let lastError = "";
-
-  for (const model of models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-          apiKey
-        )}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: systemInstruction }],
-            },
-            contents,
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 280,
-            },
-          }),
-        }
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        const replyText: string | undefined =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-
-        if (replyText) {
-          return {
-            text: replyText,
-            action: inferSuggestedAction(latestUserText, replyText),
-          };
-        }
-      } else {
-        const errBody = await response.text();
-        lastError = `${model} (${response.status}): ${errBody}`;
-        if ((response.status === 429 || response.status === 503) && attempt === 0) {
-          await sleep(1500);
-          continue;
-        }
-      }
-      break;
-    }
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData?.error || `HTTP ${response.status}`);
   }
 
-  throw new Error(lastError || "All Gemini models failed");
+  const data = await response.json();
+  const replyText: string | undefined = data?.reply?.trim();
+
+  if (replyText) {
+    return {
+      text: replyText,
+      action: inferSuggestedAction(latestUserText, replyText),
+    };
+  }
+
+  throw new Error("Empty reply from AI stylist server");
 }
 
 export function StylistChatWidget({
@@ -551,7 +520,7 @@ ${policyLines || "BIS 916/750 Hallmarked with 6-digit HUID code."}`;
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
-      console.error("Gemini Stylist Error:", err);
+      console.error("AI Stylist Server Error:", err);
       const fallback = buildFallbackReply(trimmed, shop, liveStoreData);
       const botMsg: ChatMessage = {
         id: `s-${Date.now() + 1}`,
